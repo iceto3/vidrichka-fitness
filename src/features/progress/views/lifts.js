@@ -30,7 +30,10 @@ const HEAT = ['var(--soft)', '#B8E3E4', '#5FC0C4', '#0B8F96'];
 export function heatmap(days = 28, now = new Date()) {
   /** @type {Record<string, number>} */
   const per = {};
-  sessions().forEach((s) => (per[dayKey(s.endedAt)] = (per[dayKey(s.endedAt)] ?? 0) + s.setsDone));
+  // 1.6.5: a logged activity (no sets) still marks its day
+  sessions().forEach(
+    (s) => (per[dayKey(s.endedAt)] = (per[dayKey(s.endedAt)] ?? 0) + (s.setsDone || (s.activity ? 1 : 0))),
+  );
   const today = dayKey(now),
     first = dayKey(addDays(now, -(days - 1))),
     start = startOfWeek(addDays(now, -(days - 1)));

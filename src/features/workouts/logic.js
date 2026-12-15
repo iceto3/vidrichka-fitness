@@ -273,7 +273,7 @@ export const canResume = (s, today, dayOf, busy = false) => !!s?.partial && !bus
 
 /**
  * After deleting a workout: the later workouts whose PRs (and so XP) change once it is gone.
- * @param {(WSession & {prs?: any[], xp?: number, setsDone: number, setsPlanned?: number, partial?: boolean})[]} rest Remaining sessions.
+ * @param {(WSession & {prs?: any[], xp?: number, setsDone: number, setsPlanned?: number, partial?: boolean, activity?: any})[]} rest Remaining sessions.
  * @param {number} goneAt `endedAt` of the deleted workout.
  * @param {(id: string) => {weighted: boolean, optionalWeight?: boolean}|undefined} exById
  * @param {(s: {setsDone: number, prs: number, partial?: boolean, setsPlanned?: number}) => number} xpFor
@@ -284,7 +284,8 @@ export function recomputeAfterDelete(rest, goneAt, exById, xpFor) {
   /** @type {WSession[]} */
   const history = [];
   for (const s of [...rest].sort((a, b) => a.endedAt - b.endedAt)) {
-    if (s.endedAt > goneAt) {
+    // 1.6.5: a logged activity has no sets / PRs – its fixed XP never changes
+    if (s.endedAt > goneAt && !s.activity) {
       const done = s.items.filter((it) => it.sets.some((x) => x.done));
       const prs = detectPRs(done, history, exById);
       const xp = xpFor({ setsDone: s.setsDone, prs: prs.length, partial: !!s.partial, setsPlanned: s.setsPlanned });

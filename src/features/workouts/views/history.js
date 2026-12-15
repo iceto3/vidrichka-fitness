@@ -38,6 +38,7 @@ export default ({ id, tab = 'progress' }) => {
       const s = get('sessions', id);
       if (!s)
         return html`<div class="content">${topBar(t('history.title'))}<p class="b mt16">${t('summary.missing')}</p></div>`;
+      if (s.activity) return activityDetail(s);
       const tiles = [
         ['clock', t('summary.time'), html`${durationMin(s.durationSec)} <small>${t('unit.min')}</small>`],
         ['check', t('summary.sets'), html`${s.setsDone} <small>${t('summary.of', { n: s.setsPlanned })}</small>`],
@@ -70,6 +71,11 @@ ${(s.prs ?? []).map(
 </div>`;
     },
     actions: {
+      // 1.6.5: edit a logged activity (type, name, day, time)
+      editAct: async () => {
+        (await import('./activity.js')).openActivity(id);
+        return false;
+      },
       del: async () => {
         const ok = await confirmDialog({
           title: t('history.deleteTitle'),
@@ -86,3 +92,21 @@ ${(s.prs ?? []).map(
     },
   };
 };
+
+/**
+ * 1.6.5: a logged activity – its type, time, calories and XP, with edit and delete.
+ * @param {any} s
+ */
+function activityDetail(s) {
+  const tiles = [
+    ['clock', t('summary.time'), html`${durationMin(s.durationSec)} <small>${t('unit.min')}</small>`],
+    ['flame', t('summary.kcal'), html`~${fmtNum(s.kcal)} <small>${t('unit.kcal')}</small>`],
+    ['star', t('summary.xp'), html`<span class="gold">+${s.xp}</span>`],
+  ];
+  return html`<div class="content history acthist">${topBar(planName(s), fmtDate(s.endedAt, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
+<div class="card mt12 row gap8"><span class="chip accent chip-sm">${t('activity.chip')}</span><span class="small b muted">${t('activity.note')}</span></div>
+<div class="grid3 mt12">${tiles.map(([i, l, v]) => html`<div class="stat"><div class="l">${ic(String(i), 15, 2.3)}${l}</div><div class="v num">${v}</div></div>`)}</div>
+<button class="btn sec w100 mt20" data-act="editAct">${ic('edit', 18, 2.2)}${t('activity.edit')}</button>
+<button class="btn sec danger w100 mt10" data-act="del">${ic('trash', 18, 2.2)}${t('history.delete')}</button>
+</div>`;
+}

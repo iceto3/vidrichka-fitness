@@ -135,3 +135,137 @@ test('1.6.5 assisted pull-up: kg is labelled as help everywhere', async () => {
   await setLang('en');
   assert.equal(kgText('assisted_pull_up', 20), '20 kg help');
 });
+
+test('1.6.5 activity: pure row – types, name for „Друго“, time, past day ok, future rejected, kcal by MET', async () => {
+  const { activityRow, ACTIVITIES, activityKcal, MAX_ACTIVITY_MIN } =
+    await import('../../src/features/workouts/activity.js');
+  const { dayKey } = await import('../../src/core/dates.js');
+  const now = new Date(2026, 11, 15, 19, 30).getTime();
+  const ctx = { now, bodyKg: 60, id: 's_a' };
+  assert.deepEqual(Object.keys(ACTIVITIES), ['pilates', 'yoga', 'yogalates', 'calisthenics', 'other']);
+  assert.deepEqual(
+    Object.values(ACTIVITIES).map((a) => a.met),
+    [2.8, 2.3, 2.8, 3.8, 3.5],
+  );
+  assert.equal(activityKcal('pilates', 60, 60), 168, '2.8 MET × 60 kg × 1 h');
+  assert.equal(activityKcal('yoga', 70, 90), Math.round(2.3 * 70 * 1.5));
+  const ok = activityRow({ type: 'pilates', minutes: 45, date: '2026-12-15' }, ctx);
+  assert.equal(ok.ok, true);
+  const row = /** @type {any} */ (ok).row;
+  assert.equal(row.planId, 'activity');
+  assert.deepEqual(row.activity, { type: 'pilates', minutes: 45 });
+  assert.deepEqual(row.name, { bg: 'Пилатес', en: 'Pilates' });
+  assert.equal(row.endedAt, now, 'today = the save time');
+  assert.equal(row.durationSec, 2700);
+  assert.equal(row.kcal, Math.round(2.8 * 60 * 0.75));
+  assert.equal(row.xp, 50);
+  assert.deepEqual(row.items, []);
+  assert.equal(row.setsDone, 0);
+  assert.equal(row.partial, undefined, 'never partial');
+  const past = /** @type {any} */ (activityRow({ type: 'yoga', minutes: 60, date: '2026-12-10' }, ctx)).row;
+  assert.equal(dayKey(new Date(past.endedAt)), '2026-12-10', 'a past day');
+  assert.deepEqual(activityRow({ type: 'yoga', minutes: 60, date: '2026-12-16' }, ctx), { ok: false, err: 'future' });
+  assert.deepEqual(activityRow({ type: 'other', minutes: 60, date: '2026-12-15' }, ctx), { ok: false, err: 'name' });
+  const other = /** @type {any} */ (
+    activityRow({ type: 'other', name: '  Стречинг ', minutes: 30, date: '2026-12-15' }, ctx)
+  ).row;
+  assert.deepEqual(other.activity, { type: 'other', name: 'Стречинг', minutes: 30 });
+  assert.deepEqual(other.name, { bg: 'Стречинг', en: 'Стречинг' });
+  assert.deepEqual(activityRow({ type: 'yoga', minutes: 0, date: '2026-12-15' }, ctx), { ok: false, err: 'time' });
+  assert.deepEqual(activityRow({ type: 'yoga', minutes: MAX_ACTIVITY_MIN + 1, date: '2026-12-15' }, ctx), {
+    ok: false,
+    err: 'time',
+  });
+  assert.deepEqual(activityRow({ type: 'run', minutes: 30, date: '2026-12-15' }, ctx), { ok: false, err: 'type' });
+  assert.deepEqual(activityRow({ type: 'yoga', minutes: 30, date: 'x' }, ctx), { ok: false, err: 'date' });
+});
+
+test('1.6.5 activity: counts for streak, weekly goal and calendar day; fixed XP; edit keeps XP; delete + restore', async () => {
+  const { all, get, kv } = await import('../../src/core/store.js');
+  const { saveActivity, isActivity } = await import('../../src/features/workouts/activity.js');
+  const { computeStats } = await import('../../src/features/motivation/stats.js');
+  const { deleteSession, restoreSession } = await import('../../src/features/workouts/session.js');
+  const { restore } = await import('../../src/core/trash.js');
+  const { dayKey } = await import('../../src/core/dates.js');
+  const now = Date.now();
+  const today = dayKey(new Date(now));
+  const r = saveActivity({ type: 'yogalates', minutes: 50, date: today }, '', now);
+  assert.equal(r.ok, true);
+  const id = /** @type {any} */ (r).row.id;
+  const s = get('sessions', id);
+  assert.ok(isActivity(s));
+  assert.equal(kv('xp', {})[`session:${id}`]?.amt, 50, 'fixed XP, once');
+  const stats = computeStats({
+    sessions: all('sessions'),
+    food: [],
+    measurements: [],
+    photos: [],
+    goalAt: () => 1,
+    waterGoal: 8,
+    now: new Date(now),
+  });
+  assert.equal(stats.workedOutToday, true);
+  assert.ok(stats.streak.thisWeek >= 1, 'weekly goal');
+  assert.equal(stats.streak.weeks >= 1, true, 'the week reaches a goal of 1');
+  // edit: other type and time – same id, same XP, new kcal
+  const e = saveActivity({ type: 'calisthenics', minutes: 30, date: today }, id, now + 1000);
+  assert.equal(e.ok, true);
+  const s2 = get('sessions', id);
+  assert.equal(s2.activity.type, 'calisthenics');
+  assert.equal(s2.durationSec, 1800);
+  assert.equal(s2.endedAt, s.endedAt, 'same day keeps the time');
+  assert.equal(s2.xp, 50);
+  assert.equal(s2.kcal, Math.round(3.8 * s2.bodyKg * 0.5));
+  assert.equal(kv('xp', {})[`session:${id}`]?.amt, 50);
+  // move it to a past day
+  const y = dayKey(new Date(now - 2 * 864e5));
+  assert.equal(saveActivity({ type: 'calisthenics', minutes: 30, date: y }, id, now).ok, true);
+  assert.equal(dayKey(new Date(get('sessions', id).endedAt)), y);
+  // editing a workout id as an activity is refused
+  assert.equal(saveActivity({ type: 'yoga', minutes: 30, date: today }, 'nope', now).ok, false);
+  // delete → bin, XP removed; restore → back with its XP
+  const tid = deleteSession(id);
+  assert.ok(tid);
+  assert.equal(get('sessions', id), undefined);
+  assert.equal(kv('xp', {})[`session:${id}`], undefined);
+  assert.ok(restore(String(tid)));
+  if (!get('sessions', id)) throw new Error('restored');
+  restoreSession(/** @type {any} */ ({ rows: [{ row: get('sessions', id) }], extra: {} }));
+  assert.equal(get('sessions', id).xp, 50);
+  assert.equal(kv('xp', {})[`session:${id}`]?.amt, 50);
+});
+
+test('1.6.5 activity: deleting an earlier workout never zeroes a later activity; backups migrate it unchanged', async () => {
+  const { recomputeAfterDelete } = await import('../../src/features/workouts/logic.js');
+  const act = {
+    id: 'a',
+    endedAt: 20,
+    items: [],
+    setsDone: 0,
+    prs: [],
+    xp: 50,
+    activity: { type: 'yoga', minutes: 30 },
+  };
+  assert.deepEqual(
+    recomputeAfterDelete([/** @type {any} */ (act)], 10, exById, () => 0),
+    [],
+  );
+  const { migrate, DATA_VERSION } = await import('../../src/core/migrations.js');
+  const snap = {
+    app: 'vidrichka-fitness',
+    version: DATA_VERSION,
+    stores: { sessions: [{ ...act, planId: 'activity' }] },
+  };
+  assert.deepEqual(migrate(structuredClone(snap)).stores.sessions, snap.stores.sessions);
+  assert.equal(DATA_VERSION, 5, 'no new data version: the activity is an ordinary session row');
+});
+
+test('1.6.5 activity: labels (bg + en, no English in Bulgarian)', async () => {
+  await setLang('bg');
+  assert.equal(t('activity.log'), 'Запиши активност');
+  for (const k of Object.keys(bg).filter((x) => x.startsWith('activity.'))) {
+    assert.ok(/** @type {any} */ (en)[k], k);
+    assert.doesNotMatch(String(/** @type {any} */ (bg)[k]).replace(/\{\w+\}/g, ''), /[A-Za-z]/, k);
+  }
+  await setLang('en');
+});
