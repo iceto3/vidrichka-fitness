@@ -1551,6 +1551,11 @@ export default {
     'Workouts now has “Start an empty workout” – pick the exercises as you go and you can save it as a plan.',
   'whatsNew.machines163': 'Four new machines: leg extension, seated ab crunch, hip abductor and hip adductor.',
   'whatsNew.wake164': 'I woke up: if you tap later, set the real time. Sleep and breakfast follow it.',
+  'whatsNew.activity165':
+    'Log an activity: Pilates, yoga, yogalates, calisthenics or another one – just the time. It counts for the streak and the weekly goal.',
+  'whatsNew.machines165':
+    'New machines: seated leg curl, assisted pull-up (kg of help – less is better), lateral raise, shoulder and chest press.',
+  'whatsNew.trx165': 'Eight TRX exercises with their own filter. Plank and the bands take optional added kg.',
   'whatsNew.wheels164': 'Times and dates are picked with scroll wheels – no keyboard.',
   // 1.6.5 „Запиши активност“
   'activity.log': 'Log an activity',

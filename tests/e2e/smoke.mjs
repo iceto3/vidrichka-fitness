@@ -31,6 +31,7 @@ import { v160 } from './v160.mjs';
 import { v161 } from './v161.mjs';
 import { v163 } from './v163.mjs';
 import { v164 } from './v164.mjs';
+import { v165 } from './v165.mjs';
 import { confirmWheel, setDate, setTime, timeVal } from './wheel.mjs';
 
 const args = process.argv.slice(2);
@@ -208,14 +209,21 @@ async function run(name, browser, P) {
     clickPast: (/** @type {any} */ target, /** @type {any} */ opened) =>
       clickPastPrompts(page, layer, settle, target, opened),
   };
+  if (FLOW === 'v165') {
+    await v165(page, h);
+    assert.deepEqual(errors, [], 'no page errors');
+    return void (await ctx.close());
+  }
   if (FLOW === 'v164') {
     await v164(page, h);
+    await v165(page, h);
     assert.deepEqual(errors, [], 'no page errors');
     return void (await ctx.close());
   }
   if (FLOW === 'v163') {
     await v163(page, h);
     await v164(page, h);
+    await v165(page, h);
     assert.deepEqual(errors, [], 'no page errors');
     return void (await ctx.close());
   }
@@ -418,6 +426,7 @@ async function run(name, browser, P) {
   await v161(page, h);
   await v163(page, h);
   await v164(page, h);
+  await v165(page, h);
 
   assert.deepEqual(errors, [], 'no page errors');
   await ctx.close();
@@ -1648,7 +1657,10 @@ async function v132(page, { go, settle, clearCel, layer }) {
   await page.locator('#nav .t').first().waitFor();
   await layer.locator('.whatsnew').waitFor({ timeout: 6000 });
   const txt = await layer.innerText();
-  assert.match(txt, /Какво ново в 1\.6\.4/);
+  assert.match(txt, /Какво ново в 1\.6\.5/);
+  assert.match(txt, /Запиши активност/, 'the 1.6.5 activity item');
+  assert.match(txt, /кг помощ/, 'the 1.6.5 machines item');
+  assert.match(txt, /упражнения на TRX/, 'the 1.6.5 TRX item');
   assert.match(txt, /Събудих се/, 'the 1.6.4 wake item');
   assert.match(txt, /колелца/, 'the 1.6.4 wheel item');
   assert.match(txt, /40 от 62/, 'the 1.6.2 items');
@@ -1670,7 +1682,7 @@ async function v132(page, { go, settle, clearCel, layer }) {
   assert.match(txt, /Обратна връзка/, 'the 1.3.4 feedback item');
   assert.equal(
     await layer.locator('.whatsnew > div').count(),
-    59, // 1.4.3 part A: +2 items, part B: +3; 1.4.4: +6; 1.5.0: +4; 1.5.1: +4; 1.6.0: +3; 1.6.1: +3; 1.6.2: +4; 1.6.3: +2; 1.6.4: +2
+    62, // 1.4.3 part A: +2 items, part B: +3; 1.4.4: +6; 1.5.0: +4; 1.5.1: +4; 1.6.0: +3; 1.6.1: +3; 1.6.2: +4; 1.6.3: +2; 1.6.4: +2; 1.6.5: +3
     'the 1.4.4, 1.4.3, 1.4.2, 1.4.1, 1.4.0, 1.3.4, 1.3.3 and 1.3.2 items',
   );
   await layer.locator('[data-close]').first().click();
@@ -1976,7 +1988,10 @@ async function v133(page, { go, settle, shot, clearCel, layer, rows }, name) {
   await page.locator('#nav .t').first().waitFor();
   await layer.locator('.whatsnew').waitFor({ timeout: 6000 });
   const txt = await layer.innerText();
-  assert.match(txt, /Какво ново в 1\.6\.4/);
+  assert.match(txt, /Какво ново в 1\.6\.5/);
+  assert.match(txt, /Запиши активност/, 'the 1.6.5 activity item');
+  assert.match(txt, /кг помощ/, 'the 1.6.5 machines item');
+  assert.match(txt, /упражнения на TRX/, 'the 1.6.5 TRX item');
   assert.match(txt, /Събудих се/, 'the 1.6.4 wake item');
   assert.match(txt, /колелца/, 'the 1.6.4 wheel item');
   assert.match(txt, /40 от 62/, 'the 1.6.2 items');
@@ -1995,7 +2010,7 @@ async function v133(page, { go, settle, shot, clearCel, layer, rows }, name) {
   assert.match(txt, /Обичайният ти обяд/);
   assert.equal(
     await layer.locator('.whatsnew > div').count(),
-    56, // 1.4.3 part A: +2 items, part B: +3; 1.4.4: +6; 1.5.0: +4; 1.5.1: +4; 1.6.0: +3; 1.6.1: +3; 1.6.2: +4; 1.6.3: +2; 1.6.4: +2
+    59, // 1.4.3 part A: +2 items, part B: +3; 1.4.4: +6; 1.5.0: +4; 1.5.1: +4; 1.6.0: +3; 1.6.1: +3; 1.6.2: +4; 1.6.3: +2; 1.6.4: +2; 1.6.5: +3
     'the 1.4.4, 1.4.3, 1.4.2, 1.4.1, 1.4.0, 1.3.4 and 1.3.3 items',
   );
   await layer.locator('[data-close]').first().click();
@@ -2099,7 +2114,10 @@ async function v134(page, { go, settle, shot, clearCel, layer, rows, dayField },
   await reopen();
   await layer.locator('.whatsnew').waitFor({ timeout: 6000 });
   const txt = await layer.innerText();
-  assert.match(txt, /Какво ново в 1\.6\.4/);
+  assert.match(txt, /Какво ново в 1\.6\.5/);
+  assert.match(txt, /Запиши активност/, 'the 1.6.5 activity item');
+  assert.match(txt, /кг помощ/, 'the 1.6.5 machines item');
+  assert.match(txt, /упражнения на TRX/, 'the 1.6.5 TRX item');
   assert.match(txt, /Събудих се/, 'the 1.6.4 wake item');
   assert.match(txt, /колелца/, 'the 1.6.4 wheel item');
   assert.match(txt, /40 от 62/, 'the 1.6.2 items');
@@ -2119,8 +2137,8 @@ async function v134(page, { go, settle, shot, clearCel, layer, rows, dayField },
   assert.doesNotMatch(txt, /Обичайният ти обяд/, 'no 1.3.3 items after 1.3.3');
   assert.equal(
     await layer.locator('.whatsnew > div').count(),
-    54,
-    'two 1.6.4, two 1.6.3, four 1.6.2, three 1.6.1, three 1.6.0, four 1.5.1, four 1.5.0, six 1.4.4, eight 1.4.3 (part A: +2, part B: +3) and three 1.4.2 items, the 1.4.1 item, eight 1.4.0 and six 1.3.4 items',
+    57,
+    'three 1.6.5, two 1.6.4, two 1.6.3, four 1.6.2, three 1.6.1, three 1.6.0, four 1.5.1, four 1.5.0, six 1.4.4, eight 1.4.3 (part A: +2, part B: +3) and three 1.4.2 items, the 1.4.1 item, eight 1.4.0 and six 1.3.4 items',
   );
   await page.waitForTimeout(700);
   await shot('whats-new-134');

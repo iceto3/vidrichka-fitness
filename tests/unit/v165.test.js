@@ -269,3 +269,24 @@ test('1.6.5 activity: labels (bg + en, no English in Bulgarian)', async () => {
   }
   await setLang('en');
 });
+
+test("1.6.5: version, What's new (bg + en), CHANGELOG (beta)", async () => {
+  const { readFileSync } = await import('node:fs');
+  const { NOTES } = await import('../../src/features/whatsnew/notes.js');
+  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '1.6.5');
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  assert.equal(lock.version, '1.6.5');
+  assert.equal(lock.packages[''].version, '1.6.5');
+  const { APP_VERSION } = await import('../../src/core/version.js');
+  assert.equal(APP_VERSION, '1.6.5');
+  assert.match(readFileSync('CHANGELOG.md', 'utf8'), /## \[1\.6\.5\] – 2026-12-15 \(beta\)/);
+  assert.equal(NOTES[0].v, '1.6.5');
+  const keys = NOTES[0].items.map(([, k]) => k);
+  assert.deepEqual(keys, ['whatsNew.activity165', 'whatsNew.machines165', 'whatsNew.trx165']);
+  const { PATHS } = await import('../../src/ui/icons.js');
+  for (const [icon] of NOTES[0].items) assert.ok(PATHS[icon], icon);
+  for (const k of keys) {
+    assert.ok(/** @type {any} */ (bg)[k] && /** @type {any} */ (en)[k], k);
+    assert.doesNotMatch(String(/** @type {any} */ (bg)[k]).replace(/\bTRX\b/g, ''), /[A-Za-z]/, k);
+  }
+});

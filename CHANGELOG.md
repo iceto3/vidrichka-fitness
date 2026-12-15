@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.6.5] – 2026-12-15 (beta)
+
+### Added
+
+- **„Запиши активност“** on Тренировки (Ralitsa's feedback): log Pilates, yoga, yogalates, calisthenics or „Друго“ (with a name) with its time only – no exercises. Duration on the hours + minutes wheel (up to 8 h), the day on the date wheel (today or a past day, never the future). Counts as a full workout for the streak, the weekly goal and the calendar; fixed XP equal to the workout bonus (50); calories = MET × body weight × hours with 2024 Adult Compendium METs (Pilates 2.8, yoga 2.3, yogalates 2.8 as Pilates, calisthenics 3.8, other 3.5). Shown in history, the calendar and the training-days heatmap; editable (type, name, day, time) and deletable (Recently deleted keeps it). Stored as a normal session row (`planId: 'activity'`), so backups stay compatible and no data migration is needed.
+- **Assisted pull-up machine** („Набиране на машина с противотежест“): the kg is the machine's help, labelled „кг помощ“ everywhere; records, best set, the progression nudge and the Lifts chart are inverted (less help is better) through one `assisted` flag on the exercise; the help is not counted as lifted volume.
+- **Four gym machines**: seated leg curl (with the coach video from Ralitsa; the lying leg curl keeps its name), and the Matrix lateral raise, shoulder press and chest press – kg, coach cues, ExRx sources.
+- **TRX**: new equipment with its own filter and icon; 8 exercises from Ralitsa's poster (push-up, chest fly, dip, inverted row, fallout „Ролка на TRX“, biceps curl, single-leg squat, hamstring curl) – reps, cues with sources, no kg, no illustrations.
+- **Optional added kg** (0 = bodyweight, 1 kg steps) on the plank and the three band exercises. What's new entry for 1.6.5 (bg + en). Unit tests `tests/unit/v165.test.js`; e2e flow `tests/e2e/v165.mjs` (also `--flow v165`). Library: 79 exercises.
+
 ## [1.6.4] – 2026-11-12
 
 ### Added

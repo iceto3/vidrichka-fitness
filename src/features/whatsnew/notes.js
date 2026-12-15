@@ -13,6 +13,14 @@
 /** @type {Release[]} */
 export const NOTES = [
   {
+    v: '1.6.5',
+    items: [
+      ['clock', 'whatsNew.activity165'],
+      ['dumbbell', 'whatsNew.machines165'],
+      ['trx', 'whatsNew.trx165'],
+    ],
+  },
+  {
     v: '1.6.4',
     items: [
       ['sun', 'whatsNew.wake164'],
