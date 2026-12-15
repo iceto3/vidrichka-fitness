@@ -11,7 +11,7 @@ import { ic } from '../../../ui/icons.js';
 import { seg, stepper, topBar } from '../../../ui/components.js';
 import { confirmDialog } from '../../../ui/sheet.js';
 import { deleteWithUndo } from '../../../ui/undo.js';
-import { exById, exName } from '../../library/api.js';
+import { exById, exName, kgUnit } from '../../library/api.js';
 import { planName, plans } from '../api.js';
 import { kgStep, logsKg } from '../logic.js';
 
@@ -71,7 +71,7 @@ ${d.items.map(
 <button class="iconbtn flat sm" data-act="rm" data-i="${i}" aria-label="${t('common.remove')}">${ic('trash', 18)}</button></span></div>
 <div class="egrid mt8">${FIELDS.filter(([k]) => k !== 'weight' || logsKg(exById(it.exId))).map(
     ([k, , , , lbl]) =>
-      html`<div><div class="xs b muted">${t(lbl)}</div>${stepper({ act: 'f', value: k === 'weight' ? fmtNum(it[k], 2) : it[k], data: { i, k }, label: `${exName(it.exId)} ${t(lbl)}`, unit: k === 'weight' ? t('unit.kg') : k === 'rest' ? 's' : '' })}</div>`,
+      html`<div><div class="xs b muted">${t(lbl)}</div>${stepper({ act: 'f', value: k === 'weight' ? fmtNum(it[k], 2) : it[k], data: { i, k }, label: `${exName(it.exId)} ${t(lbl)}`, unit: k === 'weight' ? kgUnit(it.exId) : k === 'rest' ? 's' : '' })}</div>`,
   )}</div></div>`,
 )}
 <button class="btn sec w100 mt12" data-act="add">${ic('plus', 18, 2.6)}${t('editor.addExercise')}</button>

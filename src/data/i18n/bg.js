@@ -107,6 +107,8 @@ export default {
   'workout.undo': 'Отмени серия {n}',
   'workout.lastTime': 'Миналия път',
   'workout.tryKg': 'Опитай с {n} кг днес',
+  'workout.tryKgAssist': 'Опитай с {n} кг помощ днес',
+  'workout.assistNote': 'Килограмите са помощта на машината: по-малко е по-добре.',
   'workout.tryReps': 'Опитай {n} повторения днес',
   'workout.addSet': 'Добави серия',
   'workout.removeSet': 'Премахни серия',
@@ -903,6 +905,8 @@ export default {
   'unit.cm': 'см',
   'unit.t': 'т',
   'unit.kg': 'кг',
+  'unit.kgAssist': 'кг помощ',
+  'unit.kgAssistN': '{n} кг помощ',
   'unit.kcal': 'ккал', // 1.4.0: Cyrillic like кг, г, см
   'workout.maxKg': 'Най-много {n} кг за серия',
   'mealTo.breakfast': 'закуската',

@@ -997,6 +997,26 @@ export const CUES = {
       { text: 'ExRx.net – Lever Seated Leg Curl', url: 'https://exrx.net/WeightExercises/Hamstrings/LVSeatedLegCurl' },
     ],
   },
+  assisted_pull_up: {
+    bg: [
+      'Избери помощта с щифта: килограмите тук са помощта на машината, а не тежест.',
+      'Коленичи или стъпи на платформата и хвани дръжките малко по-широко от раменете.',
+      'Издърпай се, докато брадичката мине над дръжките, като сваляш лопатките надолу.',
+      'Спусни се бавно до изпънати ръце. По-малко килограми помощ значи повече сила.',
+    ],
+    en: [
+      'Pick the help with the pin: the kg here is the machine’s assistance, not a load.',
+      'Kneel or stand on the platform and hold the handles a little wider than the shoulders.',
+      'Pull up until the chin clears the handles, drawing the shoulder blades down.',
+      'Lower slowly to straight arms. Less assistance means more strength.',
+    ],
+    sources: [
+      {
+        text: 'ExRx.net – Machine-assisted Pull-up',
+        url: 'https://exrx.net/WeightExercises/LatissimusDorsi/AsPullupOpenKneeling',
+      },
+    ],
+  },
   machine_lateral_raise: {
     bg: [
       'Нагласи седалката така, че раменете да са на оста на уреда.',

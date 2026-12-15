@@ -5,7 +5,7 @@
  * @module features/workouts/views/active
  */
 import { html, num, $ } from '../../../ui/dom.js';
-import { fmtKg, fmtNum, t } from '../../../core/i18n.js';
+import { fmtNum, t } from '../../../core/i18n.js';
 import { settings } from '../../../core/settings.js';
 import { clock } from '../../../core/dates.js';
 import { emit } from '../../../core/bus.js';
@@ -13,11 +13,11 @@ import { ic } from '../../../ui/icons.js';
 import { ring, stepper } from '../../../ui/components.js';
 import { confirmDialog, toast } from '../../../ui/sheet.js';
 import { beep, keepAwake, notify, releaseAwake, unlockAudio, vibrate } from '../../../ui/feedback.js';
-import { exById, exName, muscleTags, repsLabel } from '../../library/api.js';
+import { exById, exName, kgText, kgUnit, muscleTags, repsLabel } from '../../library/api.js';
 import { exThumb } from '../../library/thumb.js';
 import { openTechnique } from '../../library/technique.js';
 import { activeWorkout, isFree, planName, sessions } from '../api.js';
-import { MAX_KG, activeSet, byKg, kgStep, lastSets, logsKg, suggest } from '../logic.js';
+import { MAX_KG, activeSet, byKg, kgRank, kgStep, lastSets, logsKg, suggest } from '../logic.js';
 import * as S from '../session.js';
 
 /** @typedef {import('../logic.js').WItem} WItem */
@@ -27,10 +27,13 @@ function lastHint(it, ex) {
   const last = lastSets(sessions(), it.exId);
   if (!last.length) return '';
   const weighted = byKg(ex, last); // 1.6.0: optional added weight – by kilos once some was used
-  const tip = suggest(last, it.target.reps, weighted, kgStep(ex, settings().weightStep));
-  const txt = weighted ? `${fmtKg(last[0].w)} × ${last.map((s) => s.r).join(', ')}` : last.map((s) => s.r).join(', ');
+  const rank = kgRank(ex, weighted); // 1.6.5: an assistance machine – less kg is better
+  const tip = suggest(last, it.target.reps, rank, kgStep(ex, settings().weightStep));
+  const txt = weighted
+    ? `${kgText(it.exId, last[0].w)} × ${last.map((s) => s.r).join(', ')}`
+    : last.map((s) => s.r).join(', ');
   return html`<div class="row gap8 mt12 small lasttime"><span class="muted b">${t('workout.lastTime')}</span><span class="b num">${txt}</span>
-${tip ? html`<span class="chip warm nudge">${tip.kind === 'weight' ? t('workout.tryKg', { n: fmtNum(tip.value, 2) }) : t('workout.tryReps', { n: tip.value })}</span>` : ''}</div>`;
+${tip ? html`<span class="chip warm nudge">${tip.kind === 'weight' ? t(rank === 'assist' ? 'workout.tryKgAssist' : 'workout.tryKg', { n: fmtNum(tip.value, 2) }) : t('workout.tryReps', { n: tip.value })}</span>` : ''}</div>`;
 }
 
 /**
@@ -45,13 +48,14 @@ function exCard(it, i, act, free = false) {
 <div class="row between top-al"><div class="row gap12"><div class="exicon">${exThumb(it.exId)}</div>
 <div><h2 class="h2">${exName(it.exId)}</h2><div class="row gap6 mt6 wrap">${ex ? muscleTags(ex, 2) : ''}</div></div></div>
 <div class="row gap4"><button class="iconbtn flat" data-act="howTo" data-id="${it.exId}" aria-label="${t('workout.howTo')}">${ic('info', 20)}</button>${free ? html`<button class="iconbtn flat rmex" data-act="rmEx" data-i="${i}" aria-label="${t('workout.removeEx', { name: exName(it.exId) })}">${ic('trash', 19)}</button>` : ''}</div></div>
+${ex?.assisted ? html`<p class="muted xs b mt8 assistnote">${t('workout.assistNote')}</p>` : ''}
 ${lastHint(it, ex)}
 <div class="colh${cols}" aria-hidden="true"><div>${t('workout.set')}</div>${weighted ? html`<div>${t('workout.weight')}</div>` : ''}<div>${repsLabel(it.exId)}</div><div></div></div>
 ${it.sets.map((s, j) => {
   const on = act?.[0] === i && act?.[1] === j;
   const lbl = t('workout.setN', { n: j + 1 });
   return html`<div class="set${cols}${s.done ? ' done' : ''}${on ? ' active' : ''}"><div class="slabel">${t('workout.set')}<br>${j + 1}</div>
-${weighted ? stepper({ act: 'w', value: fmtNum(s.w, 2), unit: t('unit.kg'), data: { i, j }, label: `${lbl} ${t('workout.weight')}`, disabled: s.done }) : ''}
+${weighted ? stepper({ act: 'w', value: fmtNum(s.w, 2), unit: kgUnit(it.exId), data: { i, j }, label: `${lbl} ${t('workout.weight')}`, disabled: s.done }) : ''}
 ${stepper({ act: 'r', value: s.r, data: { i, j }, label: `${lbl} ${repsLabel(it.exId)}`, disabled: s.done })}
 <button class="done-b${s.done ? ' ok' : on ? ' go' : ''}" data-act="done" data-i="${i}" data-j="${j}" aria-pressed="${String(s.done)}" aria-label="${s.done ? t('workout.undo', { n: j + 1 }) : t('workout.markDone', { n: j + 1 })}">${s.done ? ic('check', 20, 3) : t('workout.done')}</button></div>`;
 })}

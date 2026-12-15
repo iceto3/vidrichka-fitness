@@ -15,7 +15,7 @@ const gid = (s) => {
 /**
  * One point per x label (per day): points sharing a label are merged — `last` keeps the
  * latest value (body measurements), `max` the best (lifts). Order is kept.
- * @param {{x: string, y: number}[]} pts @param {'last'|'max'} [how]
+ * @param {{x: string, y: number}[]} pts @param {'last'|'max'|'min'} [how]
  */
 export function mergeSameX(pts, how = 'last') {
   /** @type {{x: string, y: number}[]} */
@@ -23,7 +23,7 @@ export function mergeSameX(pts, how = 'last') {
   for (const p of pts) {
     const i = out.findIndex((q) => q.x === p.x);
     if (i < 0) out.push({ ...p });
-    else out[i].y = how === 'max' ? Math.max(out[i].y, p.y) : p.y;
+    else out[i].y = how === 'max' ? Math.max(out[i].y, p.y) : how === 'min' ? Math.min(out[i].y, p.y) : p.y; // 1.6.5: + min
   }
   return out;
 }

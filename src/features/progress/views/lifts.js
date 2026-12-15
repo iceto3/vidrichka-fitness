@@ -4,16 +4,16 @@
  * @module features/progress/views/lifts
  */
 import { html } from '../../../ui/dom.js';
-import { fmtDate, fmtKg, fmtNum, t, weekdayName } from '../../../core/i18n.js';
+import { fmtDate, fmtNum, t, weekdayName } from '../../../core/i18n.js';
 import { addDays, dayKey, parseDay, startOfWeek } from '../../../core/dates.js';
 import { ic } from '../../../ui/icons.js';
 import { delta, empty, seg } from '../../../ui/components.js';
 import { lineChart, mergeSameX } from '../../../ui/chart.js';
 import { openSheet } from '../../../ui/sheet.js';
-import { exById, exName } from '../../library/api.js';
+import { exById, exName, kgText, kgUnit } from '../../library/api.js';
 import { sessions } from '../../workouts/api.js';
 import { badges } from '../../motivation/api.js';
-import { byKg } from '../../workouts/logic.js';
+import { byKg, kgRank } from '../../workouts/logic.js';
 
 const RANGES = { '4w': 28, '8w': 56, '6m': 182 };
 const state = { ex: '', range: /** @type {keyof RANGES} */ ('8w'), allPrs: false };
@@ -71,6 +71,9 @@ export default () => ({
         s.items.filter((/** @type {any} */ i) => i.exId === state.ex).flatMap((/** @type {any} */ i) => i.sets),
       ),
     );
+    // 1.6.5: an assistance machine charts its least help (less kg is better)
+    const assist = kgRank(exById(state.ex), weighted) === 'assist';
+    const pick = assist ? Math.min : Math.max;
     const since = Date.now() - RANGES[state.range] * 864e5;
     let pts = [...all]
       .reverse()
@@ -82,14 +85,14 @@ export default () => ({
         return sets.length
           ? {
               x: fmtDate(s.endedAt, { day: 'numeric', month: 'numeric' }),
-              y: Math.max(...sets.map((/** @type {any} */ x) => (weighted ? x.w : x.r))),
+              y: pick(...sets.map((/** @type {any} */ x) => (weighted ? x.w : x.r))),
             }
           : null;
       })
       .filter((p) => p != null);
-    pts = mergeSameX(pts, 'max'); // two workouts on one day → one point (the best)
-    const best = pts.length ? Math.max(...pts.map((p) => p.y)) : 0;
-    const unit = weighted ? t('unit.kg') : t('unit.repsShort');
+    pts = mergeSameX(pts, assist ? 'min' : 'max'); // two workouts on one day → one point (the best)
+    const best = pts.length ? pick(...pts.map((p) => p.y)) : 0;
+    const unit = weighted ? kgUnit(state.ex) : t('unit.repsShort');
     const hm = heatmap();
     const prs = all
       .flatMap((s) => s.prs.map((/** @type {any} */ p) => ({ ...p, at: s.endedAt })))
@@ -111,7 +114,7 @@ ${
   prs.length
     ? prs.map(
         (p, i) =>
-          html`<div class="pr"><div class="sq soft" style="color:${colors[i % 3]}">${ic('trophy', 19, 2.2)}</div><div class="f1"><div class="b">${exName(p.exId)}</div><div class="muted xs b">${dayKey(p.at) === dayKey() ? t('common.today') : fmtDate(p.at, { day: 'numeric', month: 'short' })}</div></div><div class="xb num">${p.w ? `${fmtKg(p.w)} × ${p.r}` : `× ${p.r}`}</div></div>`,
+          html`<div class="pr"><div class="sq soft" style="color:${colors[i % 3]}">${ic('trophy', 19, 2.2)}</div><div class="f1"><div class="b">${exName(p.exId)}</div><div class="muted xs b">${dayKey(p.at) === dayKey() ? t('common.today') : fmtDate(p.at, { day: 'numeric', month: 'short' })}</div></div><div class="xb num">${p.w ? `${kgText(p.exId, p.w)} × ${p.r}` : `× ${p.r}`}</div></div>`,
       )
     : html`<p class="muted small b pad10">${t('progress.noPrs')}</p>`
 }</div>

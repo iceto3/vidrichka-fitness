@@ -9,6 +9,9 @@
  *  weighted   true = log weight (kg) + reps; false = reps only
  *  alt        (1.6.1) other equipment it can be done with (e.g. ['kettlebell']) – listed by
  *             the equipment filter too; the kg field is the same (no separate variants)
+ *  assisted   (1.6.5) assistance machine: the kg logged is the machine's HELP (counterweight),
+ *             so less kg is better – records, best set, progression nudges and the kg chart are
+ *             inverted (workouts/logic.js `kgRank`); kg is not counted as lifted volume
  *  optionalWeight  (1.6.0) bodyweight exercise that can take an optional added weight:
  *             kg is logged too, 0 kg = bodyweight (no separate weighted variants)
  *  unit       'reps' (default) | 'perLeg' | 'perSide' (1.6.0: per arm / side) | 'sec' — what the reps counter means
@@ -32,6 +35,7 @@
  * @property {string[]} place
  * @property {boolean} weighted
  * @property {boolean} [optionalWeight]
+ * @property {boolean} [assisted]
  * @property {string[]} [alt]
  * @property {'reps'|'perLeg'|'perSide'|'sec'} [unit]
  * @property {string[]} primary
@@ -878,6 +882,18 @@ export const EXERCISES = [
     weighted: true,
     primary: ['chest'],
     secondary: ['triceps', 'shoulders'],
+    rest: 90,
+    met: 4,
+  },
+  {
+    id: 'assisted_pull_up',
+    name: { en: 'Assisted Pull-up Machine', bg: 'Набиране на машина с противотежест' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    assisted: true, // kg = the machine's help: less is better
+    primary: ['back'],
+    secondary: ['biceps', 'core'],
     rest: 90,
     met: 4,
   },
