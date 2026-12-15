@@ -64,7 +64,7 @@ export async function v163(page, h) {
   ])
     assert.ok((await pickNames()).includes(n), n);
   assert.ok(!(await pickNames()).includes('Суинг с пудовка'));
-  const curl = layer.locator('.exrow[data-act="pick"]', { hasText: 'Сгъване за задно бедро' });
+  const curl = layer.locator('.exrow[data-act="pick"][data-id="lying_leg_curl"]');
   await curl.scrollIntoViewIfNeeded();
   await curl.click();
   await settle();

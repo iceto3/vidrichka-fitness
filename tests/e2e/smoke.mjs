@@ -3490,7 +3490,7 @@ async function v141tester(page, { go, settle, shot }, name, ctx) {
   await page.locator('.lang [data-v="bg"]').click();
   await settle();
   // build id: 1.4.1-<hash> / 1.4.1-beta-<hash> from a build, the plain version from the sources
-  const idRe = DIR === '.' ? /^Билд: 1\.6\.4$/ : /^Билд: 1\.6\.4(-beta)?-[0-9a-f]{7,}$/;
+  const idRe = DIR === '.' ? /^Билд: 1\.6\.5$/ : /^Билд: 1\.6\.5(-beta)?-[0-9a-f]{7,}$/;
   const meta = await page.evaluate(
     () => document.querySelector('meta[name="vf-build"]')?.getAttribute('content') ?? '1.5.1',
   );
