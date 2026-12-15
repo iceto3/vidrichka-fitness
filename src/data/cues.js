@@ -978,6 +978,224 @@ export const CUES = {
       },
     ],
   },
+  // 1.6.5: seated leg curl (the coach's video from Ralitsa), three Matrix machines and TRX
+  seated_leg_curl: {
+    bg: [
+      'Нагласи облегалката така, че коленете да са на оста на въртене.',
+      'Валякът е над петите, а горният валяк притиска бедрата над коленете.',
+      'Сгъни коленете и придърпай валяка под седалката, без да се надигаш от седалката.',
+      'Върни бавно, без да изпъваш рязко коленете.',
+    ],
+    en: [
+      'Set the back pad so the knees line up with the pivot.',
+      'The lower pad sits above the heels and the thigh pad holds the thighs above the knees.',
+      'Bend the knees and pull the pad under the seat without lifting off the seat.',
+      'Return slowly without snapping the knees straight.',
+    ],
+    video: yt('0_0Snw1ibRQ'),
+    sources: [
+      { text: 'ExRx.net – Lever Seated Leg Curl', url: 'https://exrx.net/WeightExercises/Hamstrings/LVSeatedLegCurl' },
+    ],
+  },
+  machine_lateral_raise: {
+    bg: [
+      'Нагласи седалката така, че раменете да са на оста на уреда.',
+      'Опри лактите или ръцете във възглавничките отстрани.',
+      'Повдигни ръцете встрани до височината на раменете, без да вдигаш раменете към ушите.',
+      'Спусни бавно и контролирано.',
+    ],
+    en: [
+      'Set the seat so the shoulders line up with the machine pivot.',
+      'Rest the elbows or arms against the side pads.',
+      'Raise the arms out to shoulder height without shrugging.',
+      'Lower slowly and under control.',
+    ],
+    sources: [
+      {
+        text: 'ExRx.net – Lever Isolateral Lateral Raise',
+        url: 'https://exrx.net/WeightExercises/DeltoidLateral/LVLateralRaise',
+      },
+    ],
+  },
+  machine_shoulder_press: {
+    bg: [
+      'Нагласи седалката така, че дръжките да са малко над раменете.',
+      'Гърбът е опрян в облегалката, коремът е стегнат.',
+      'Избутай дръжките нагоре, без да заключваш лактите.',
+      'Спусни бавно до височината на раменете.',
+    ],
+    en: [
+      'Set the seat so the handles are slightly above the shoulders.',
+      'Keep the back against the pad and the core braced.',
+      'Press the handles up without locking the elbows.',
+      'Lower slowly to shoulder height.',
+    ],
+    sources: [
+      {
+        text: 'ExRx.net – Lever Shoulder Press',
+        url: 'https://exrx.net/WeightExercises/DeltoidAnterior/LVShoulderPress',
+      },
+    ],
+  },
+  machine_chest_press: {
+    bg: [
+      'Нагласи седалката така, че дръжките да са на височината на средата на гърдите.',
+      'Опри гърба и лопатките в облегалката.',
+      'Избутай дръжките напред, без да заключваш лактите.',
+      'Върни бавно, докато усетиш леко разтягане в гърдите.',
+    ],
+    en: [
+      'Set the seat so the handles are at mid-chest height.',
+      'Keep the back and shoulder blades against the pad.',
+      'Push the handles forward without locking the elbows.',
+      'Return slowly until you feel a light stretch in the chest.',
+    ],
+    sources: [
+      { text: 'ExRx.net – Lever Chest Press', url: 'https://exrx.net/WeightExercises/PectoralSternal/LVChestPress' },
+    ],
+  },
+  trx_push_up: {
+    bg: [
+      'Пъхни стъпалата в примките на лентите, на около 30 см от пода.',
+      'Застани в права опора на дланите, тялото е права линия.',
+      'Спусни гърдите към пода и избутай нагоре, без да провисваш в кръста.',
+    ],
+    en: [
+      'Put the feet in the TRX foot cradles, about 30 cm off the floor.',
+      'Hold a high plank on the hands with the body in a straight line.',
+      'Lower the chest towards the floor and push back up without sagging the hips.',
+    ],
+    sources: [
+      {
+        text: 'ACE Exercise Library – TRX Suspended Push-up',
+        url: 'https://www.acefitness.org/resources/everyone/exercise-library/89/trx-reg-suspended-push-up/',
+      },
+    ],
+  },
+  trx_fly: {
+    bg: [
+      'Застани с лице от котвата, хвани дръжките с изпънати ръце пред гърдите.',
+      'Наклони тялото напред, то остава права линия.',
+      'Разтвори ръцете встрани с леко свити лакти и се спусни контролирано.',
+      'Събери ръцете пред гърдите, за да се изправиш.',
+    ],
+    en: [
+      'Face away from the anchor and hold the handles with straight arms in front of the chest.',
+      'Lean forward with the body in a straight line.',
+      'Open the arms out to the sides with soft elbows and lower under control.',
+      'Bring the hands together in front of the chest to come back up.',
+    ],
+    sources: [
+      { text: 'TRX Training – How to Do a TRX Chest Fly', url: 'https://www.trxtraining.com/blogs/news/trx-chest-fly' },
+    ],
+  },
+  trx_dip: {
+    bg: [
+      'Хвани дръжките с изпънати ръце до тялото, лентите са скъсени.',
+      'Свий коленете или ги опри на пода за помощ.',
+      'Спусни тялото, като свиеш лактите назад до около 90°.',
+      'Избутай се нагоре до изпънати ръце, без да вдигаш раменете.',
+    ],
+    en: [
+      'Hold the handles with straight arms at your sides, straps shortened.',
+      'Bend the knees or keep the feet on the floor for help.',
+      'Lower by bending the elbows back to about 90°.',
+      'Press back up to straight arms without shrugging.',
+    ],
+    sources: [{ text: 'TRX Training – TRX Dip', url: 'https://www.trxtraining.com/blogs/news/trx-dip' }],
+  },
+  trx_inverted_row: {
+    bg: [
+      'Хвани дръжките и се облегни назад с изпънати ръце, тялото е права линия.',
+      'Колкото по-хоризонтално е тялото, толкова е по-трудно.',
+      'Придърпай гърдите към дръжките, като събираш лопатките.',
+      'Спусни се бавно до изпънати ръце.',
+    ],
+    en: [
+      'Hold the handles and lean back with straight arms, body in a straight line.',
+      'The more horizontal the body, the harder it gets.',
+      'Pull the chest to the handles, squeezing the shoulder blades together.',
+      'Lower slowly back to straight arms.',
+    ],
+    sources: [
+      { text: 'ExRx.net – Suspended Inverted Row', url: 'https://exrx.net/WeightExercises/BackGeneral/STInvertedRow' },
+    ],
+  },
+  trx_fallout: {
+    bg: [
+      'Застани с лице от котвата, хвани дръжките пред тялото с изпънати ръце.',
+      'Стегни корема и седалището, тялото е права линия.',
+      'Изпъни ръцете над главата и се наклони напред, без да провисваш в кръста.',
+      'Върни ръцете надолу, за да се изправиш.',
+    ],
+    en: [
+      'Face away from the anchor and hold the handles in front with straight arms.',
+      'Brace the core and glutes, body in a straight line.',
+      'Reach the arms overhead and lean forward without the lower back sagging.',
+      'Pull the arms back down to return to standing.',
+    ],
+    sources: [{ text: 'Fit Father Project – TRX Fallout', url: 'https://www.fitfatherproject.com/trx-fallout/' }],
+  },
+  trx_biceps_curl: {
+    bg: [
+      'Застани с лице към котвата, хвани дръжките с длани нагоре и се облегни назад.',
+      'Лактите са на височината на раменете, тялото е права линия.',
+      'Сгъни лактите и придърпай дланите към челото, лактите не мърдат.',
+      'Изпъни бавно ръцете.',
+    ],
+    en: [
+      'Face the anchor, hold the handles palms up and lean back.',
+      'Elbows at shoulder height, body in a straight line.',
+      'Bend the elbows to bring the hands to the forehead, elbows stay still.',
+      'Straighten the arms slowly.',
+    ],
+    sources: [{ text: 'ExRx.net – Suspended Arm Curl', url: 'https://exrx.net/WeightExercises/Brachialis/STArmCurl' }],
+  },
+  trx_single_leg_squat: {
+    bg: [
+      'Застани с лице към котвата, хвани дръжките с леко свити ръце.',
+      'Повдигни единия крак пред себе си.',
+      'Клекни на опорния крак, като изнасяш таза назад, коляното следва пръстите.',
+      'Изправи се с натиск от петата, помагай си с ръцете само колкото е нужно.',
+    ],
+    en: [
+      'Face the anchor and hold the handles with slightly bent arms.',
+      'Lift one leg in front of you.',
+      'Squat on the standing leg, hips back, knee in line with the toes.',
+      'Stand up through the heel and use the arms only as much as needed.',
+    ],
+    sources: [
+      {
+        text: 'TRX Training – TRX Single-Leg Squat',
+        url: 'https://www.trxtraining.com/blogs/news/trx-single-leg-squat',
+      },
+      {
+        text: 'ACE – TRX Leg Exercises',
+        url: 'https://www.acefitness.org/resources/everyone/blog/5931/trx-leg-exercises/',
+      },
+    ],
+  },
+  trx_hamstring_curl: {
+    bg: [
+      'Легни по гръб и пъхни петите в примките под котвата.',
+      'Повдигни таза, тялото е права линия от раменете до петите.',
+      'Придърпай петите към седалището, без да спускаш таза.',
+      'Изпъни краката бавно.',
+    ],
+    en: [
+      'Lie on your back with the heels in the cradles under the anchor.',
+      'Lift the hips so the body is straight from shoulders to heels.',
+      'Pull the heels towards the glutes without dropping the hips.',
+      'Straighten the legs slowly.',
+    ],
+    sources: [
+      {
+        text: 'ACE Exercise Library – TRX Hamstrings Curl',
+        url: 'https://www.acefitness.org/resources/everyone/exercise-library/86/trx-reg-hamstrings-curl/',
+      },
+      { text: 'TRX Training – TRX Hamstring Curl', url: 'https://www.trxtraining.com/blogs/news/trx-hamstring-curl' },
+    ],
+  },
   // the coach's videos for the library exercises of the home programs (they keep their
   // verified technique card; the video replaces the YouTube search link)
   back_squat: {

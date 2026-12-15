@@ -13,19 +13,19 @@ test('1.6.2 fix 1: the Exercises header count follows the active filters', async
   await setLang('bg');
   const L = await import('../../src/features/library/views/list.js');
   L.resetFilters();
-  assert.equal(L.countLabel(), '66 упражнения');
+  assert.equal(L.countLabel(), '78 упражнения');
   L.filterActions.equip(/** @type {any} */ ({ dataset: { v: 'kettlebell' } }));
   assert.equal(L.filtered().length, 40);
-  assert.equal(L.countLabel(), '40 от 66 упражнения');
+  assert.equal(L.countLabel(), '40 от 78 упражнения');
   L.filterActions.place(/** @type {any} */ ({ dataset: { v: 'gym' } }));
-  assert.equal(L.countLabel(), `${L.filtered().length} от 66 упражнения`);
+  assert.equal(L.countLabel(), `${L.filtered().length} от 78 упражнения`);
   L.filterActions.group(/** @type {any} */ ({ dataset: { v: 'glutes' } }));
-  assert.equal(L.countLabel(), `${L.filtered().length} от 66 упражнения`);
+  assert.equal(L.countLabel(), `${L.filtered().length} от 78 упражнения`);
   L.resetFilters();
-  assert.equal(L.countLabel(), '66 упражнения');
+  assert.equal(L.countLabel(), '78 упражнения');
   await setLang('en');
   L.filterActions.equip(/** @type {any} */ ({ dataset: { v: 'band' } }));
-  assert.match(L.countLabel(), /^\d+ of 66 exercises$/);
+  assert.match(L.countLabel(), /^\d+ of 78 exercises$/);
   L.resetFilters();
   const src = readFileSync('src/features/library/views/list.js', 'utf8');
   assert.match(src, /countLabel\(\)/);
@@ -139,7 +139,7 @@ test('1.6.2 fix 4: Bulgarian split squat – log 0 kg then 4 kg (± by 1 kg, or 
       EXERCISES.find((e) => e.id === 'plank'),
       2.5,
     ),
-    2.5,
+    1, // 1.6.5: plank has an optional added kg, so 1 kg steps
   );
   for (const e of EXERCISES.filter((x) => x.optionalWeight && !x.weighted)) assert.equal(kgStep(e, 2.5), 1, e.id);
   assert.equal(clampKg('4'), 4);

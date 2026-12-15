@@ -10,7 +10,7 @@ import { PATHS } from '../../ui/icons.js';
 import { exById } from './api.js';
 
 /** Equipment icon per equipment type (1.6.0 fallback thumbnail). @type {Record<string, string>} */
-const EQUIP_ICON = { kettlebell: 'kettlebell', band: 'band', bodyweight: 'user' };
+const EQUIP_ICON = { kettlebell: 'kettlebell', band: 'band', trx: 'trx', bodyweight: 'user' }; // 1.6.5: + trx
 
 /**
  * Thumbnail SVG of an exercise. 1.6.0: an exercise without an illustration yet gets its

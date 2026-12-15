@@ -1466,6 +1466,7 @@ export default {
   // 1.6.0: kettlebell / band equipment, equipment filter, coach cues and videos, per-side reps
   'equip.kettlebell': 'Пудовка',
   'equip.band': 'Ластик',
+  'equip.trx': 'TRX',
   'equip.all': 'Всички',
   'library.equipment': 'Уреди',
   'library.coachVideo': 'Виж видеото на треньора',

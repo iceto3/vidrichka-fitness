@@ -94,7 +94,8 @@ test('no English / Latin-script words in the Bulgarian technique texts (source t
   for (const id of ids)
     for (const s of textsOf(id))
       assert.doesNotMatch(s, /[A-Za-z]/, `${id}: ${s.match(/[A-Za-z][\w-]*/)?.[0]} in "${s}"`);
-  for (const e of EXERCISES) assert.doesNotMatch(e.name.bg, /[A-Za-z]/, e.id);
+  // 1.6.5: the brand TRX is the one Latin word allowed in a name (Лицеви опори на TRX)
+  for (const e of EXERCISES) assert.doesNotMatch(e.name.bg.replace(/\bTRX\b/g, ''), /[A-Za-z]/, e.id);
   // and none of the reported ones crept back in, in any spelling
   const all = ids.flatMap(textsOf).join('\n');
   for (const w of [/bracing/i, /butt\s*wink/i, /hollow/i, /\bV-/, /брейсинг/i, /бът уинк/i, /\bcm\b/])

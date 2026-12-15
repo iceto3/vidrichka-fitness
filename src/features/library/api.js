@@ -43,4 +43,4 @@ export const youtubeUrl = (id) =>
 export const youtubeLabel = (id) => t(cuesOf(id)?.video ? 'library.coachVideo' : 'library.youtube');
 
 /** Equipment types in the library filter (1.6.0: + kettlebell, band). */
-export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'band', 'machine', 'cable', 'bodyweight'];
+export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'band', 'trx', 'machine', 'cable', 'bodyweight']; // 1.6.5: + trx

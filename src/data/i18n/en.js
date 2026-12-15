@@ -1428,6 +1428,7 @@ export default {
   // 1.6.0: kettlebell / band equipment, equipment filter, coach cues and videos, per-side reps
   'equip.kettlebell': 'Kettlebell',
   'equip.band': 'Resistance band',
+  'equip.trx': 'TRX',
   'equip.all': 'All',
   'library.equipment': 'Equipment',
   'library.coachVideo': "Watch the coach's video",
