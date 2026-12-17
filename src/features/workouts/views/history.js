@@ -6,7 +6,7 @@
  * @module features/workouts/views/history
  */
 import { html } from '../../../ui/dom.js';
-import { fmtDate, fmtKg, fmtNum, fmtVolume, t } from '../../../core/i18n.js';
+import { fmtDate, fmtNum, fmtVolume, t } from '../../../core/i18n.js';
 import { durationMin } from '../../../core/dates.js';
 import { get } from '../../../core/store.js';
 import { emit } from '../../../core/bus.js';
@@ -14,13 +14,17 @@ import { ic } from '../../../ui/icons.js';
 import { topBar } from '../../../ui/components.js';
 import { confirmDialog, snack } from '../../../ui/sheet.js';
 import { restore } from '../../../core/trash.js';
-import { exById, exName } from '../../library/api.js';
+import { exById, exName, kgText } from '../../library/api.js';
 import { planName, resumeButton } from '../api.js';
 import { deleteSession } from '../session.js';
 import { byKg } from '../logic.js';
 
-/** One set as text: "40 kg × 10" or "12 reps". @param {{w: number, r: number}} x @param {boolean} weighted */
-export const setText = (x, weighted) => (weighted ? `${fmtKg(x.w)} × ${x.r}` : t('summary.repsN', { n: x.r }));
+/**
+ * One set as text: "40 kg × 10", "20 kg help × 8" (1.6.5: assistance machine) or "12 reps".
+ * @param {{w: number, r: number}} x @param {boolean} weighted @param {string} exId
+ */
+export const setText = (x, weighted, exId) =>
+  weighted ? `${kgText(exId, x.w)} × ${x.r}` : t('summary.repsN', { n: x.r });
 
 /**
  * @param {{id: string, tab?: 'progress'|'workouts'}} p
@@ -34,6 +38,7 @@ export default ({ id, tab = 'progress' }) => {
       const s = get('sessions', id);
       if (!s)
         return html`<div class="content">${topBar(t('history.title'))}<p class="b mt16">${t('summary.missing')}</p></div>`;
+      if (s.activity) return activityDetail(s);
       const tiles = [
         ['clock', t('summary.time'), html`${durationMin(s.durationSec)} <small>${t('unit.min')}</small>`],
         ['check', t('summary.sets'), html`${s.setsDone} <small>${t('summary.of', { n: s.setsPlanned })}</small>`],
@@ -51,7 +56,7 @@ ${s.partial ? html`<div class="card mt12 partialnote"><span class="chip warm chi
 <div class="grid3 mt12">${tiles.map(([i, l, v]) => html`<div class="stat"><div class="l">${ic(String(i), 15, 2.3)}${l}</div><div class="v num">${v}</div></div>`)}</div>
 ${(s.prs ?? []).map(
   (/** @type {any} */ p) =>
-    html`<div class="card pr-card mt12 row gap12"><div class="trophy">${ic('trophy', 22, 2.2)}</div><div class="f1"><div class="xs xb caps prt">${t('summary.newRecord')}</div><div class="b">${exName(p.exId)} · ${setText(p, !!p.w)}</div></div></div>`,
+    html`<div class="card pr-card mt12 row gap12"><div class="trophy">${ic('trophy', 22, 2.2)}</div><div class="f1"><div class="xs xb caps prt">${t('summary.newRecord')}</div><div class="b">${exName(p.exId)} · ${setText(p, !!p.w, p.exId)}</div></div></div>`,
 )}
 <div class="section-title"><h2 class="h3">${t('history.exercises')}</h2></div>
 <div class="col gap10">${s.items.map((/** @type {any} */ it) => {
@@ -59,13 +64,18 @@ ${(s.prs ?? []).map(
         return html`<div class="card hex"><div class="b">${exName(it.exId)}</div>
 <ol class="hsets mt6">${it.sets.map(
           (/** @type {any} */ x, /** @type {number} */ j) =>
-            html`<li class="row between small b${x.done ? '' : ' muted'}"><span>${t('workout.setN', { n: j + 1 })}</span><span class="num">${x.done ? setText(x, weighted) : t('history.notDone')}</span></li>`,
+            html`<li class="row between small b${x.done ? '' : ' muted'}"><span>${t('workout.setN', { n: j + 1 })}</span><span class="num">${x.done ? setText(x, weighted, it.exId) : t('history.notDone')}</span></li>`,
         )}</ol></div>`;
       })}</div>
 <button class="btn sec danger w100 mt20" data-act="del">${ic('trash', 18, 2.2)}${t('history.delete')}</button>
 </div>`;
     },
     actions: {
+      // 1.6.5: edit a logged activity (type, name, day, time)
+      editAct: async () => {
+        (await import('./activity.js')).openActivity(id);
+        return false;
+      },
       del: async () => {
         const ok = await confirmDialog({
           title: t('history.deleteTitle'),
@@ -82,3 +92,21 @@ ${(s.prs ?? []).map(
     },
   };
 };
+
+/**
+ * 1.6.5: a logged activity – its type, time, calories and XP, with edit and delete.
+ * @param {any} s
+ */
+function activityDetail(s) {
+  const tiles = [
+    ['clock', t('summary.time'), html`${durationMin(s.durationSec)} <small>${t('unit.min')}</small>`],
+    ['flame', t('summary.kcal'), html`~${fmtNum(s.kcal)} <small>${t('unit.kcal')}</small>`],
+    ['star', t('summary.xp'), html`<span class="gold">+${s.xp}</span>`],
+  ];
+  return html`<div class="content history acthist">${topBar(planName(s), fmtDate(s.endedAt, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
+<div class="card mt12 row gap8"><span class="chip accent chip-sm">${t('activity.chip')}</span><span class="small b muted">${t('activity.note')}</span></div>
+<div class="grid3 mt12">${tiles.map(([i, l, v]) => html`<div class="stat"><div class="l">${ic(String(i), 15, 2.3)}${l}</div><div class="v num">${v}</div></div>`)}</div>
+<button class="btn sec w100 mt20" data-act="editAct">${ic('edit', 18, 2.2)}${t('activity.edit')}</button>
+<button class="btn sec danger w100 mt10" data-act="del">${ic('trash', 18, 2.2)}${t('history.delete')}</button>
+</div>`;
+}

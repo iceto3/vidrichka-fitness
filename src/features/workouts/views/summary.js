@@ -12,10 +12,13 @@ import { emit } from '../../../core/bus.js';
 import { ic } from '../../../ui/icons.js';
 import { confetti } from '../../../ui/confetti.js';
 import { shareCard, shareFile } from '../../../ui/share.js';
-import { exName } from '../../library/api.js';
+import { exName, kgText } from '../../library/api.js';
 import { otter, otterSvg } from '../../mascot/api.js';
 import { isFree, planName, resumeButton, savePlanFrom } from '../api.js';
 import { closeSheet, openSheet, toast } from '../../../ui/sheet.js';
+
+/** 1.6.5: a record's kg change with its sign: "+2,5 kg", or "−5 kg" (less assistance). @param {number} d */
+const kgDiff = (d) => `${d < 0 ? '−' : '+'}${fmtKg(Math.abs(Math.round(d * 100) / 100) || 0)}`;
 
 /** @param {any} s */
 const statTiles = (s) => [
@@ -84,8 +87,8 @@ ${s.prs.map(
   (
     /** @type {any} */ p,
   ) => html`<div class="card pr-card mt12 row gap12"><div class="trophy">${ic('trophy', 26, 2.2)}</div>
-<div class="f1"><div class="xs xb caps prt">${t('summary.newRecord')}</div><div class="h3 xb">${exName(p.exId)} · ${p.w ? `${fmtKg(p.w)} × ${p.r}` : t('summary.repsN', { n: p.r })}</div>
-<div class="small b prsub">${p.w ? t('summary.prevBest', { prev: fmtKg(p.prevW), diff: `+${fmtKg(Math.round((p.w - p.prevW) * 100) / 100 || 0)}` }) : t('summary.prevBest', { prev: p.prevR, diff: `+${p.r - p.prevR}` })}</div></div></div>`,
+<div class="f1"><div class="xs xb caps prt">${t('summary.newRecord')}</div><div class="h3 xb">${exName(p.exId)} · ${p.w ? `${kgText(p.exId, p.w)} × ${p.r}` : t('summary.repsN', { n: p.r })}</div>
+<div class="small b prsub">${p.w ? t('summary.prevBest', { prev: fmtKg(p.prevW), diff: kgDiff(p.w - p.prevW) }) : t('summary.prevBest', { prev: p.prevR, diff: `+${p.r - p.prevR}` })}</div></div></div>`,
 )}
 ${s.partial ? html`<p class="muted xs b mt12 center partialnote">${t('summary.partialNote')}</p>${resumeButton(s, 'w100 mt10')}` : ''}
 ${isFree(s) && s.items?.length ? savePlanBlock(s) : ''}

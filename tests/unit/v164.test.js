@@ -104,16 +104,12 @@ test("1.6.4: version, What's new (bg + en), CHANGELOG, no English in Bulgarian",
   const { setLang, t } = await import('../../src/core/i18n.js');
   const bg = (await import('../../src/data/i18n/bg.js')).default;
   const en = (await import('../../src/data/i18n/en.js')).default;
-  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '1.6.4');
-  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
-  assert.equal(lock.version, '1.6.4');
-  assert.equal(lock.packages[''].version, '1.6.4');
-  const { APP_VERSION } = await import('../../src/core/version.js');
-  assert.equal(APP_VERSION, '1.6.4');
+  // 1.6.5: the version moved on (asserted in v165.test.js); the 1.6.4 entry stays as shipped
   assert.match(readFileSync('CHANGELOG.md', 'utf8'), /## \[1\.6\.4\] – 2026-11-12/);
-  assert.equal(NOTES[0].v, '1.6.4');
+  const n164 = NOTES.find((n) => n.v === '1.6.4');
+  assert.ok(n164);
   assert.deepEqual(
-    NOTES[0].items.map(([, k]) => k),
+    n164.items.map(([, k]) => k),
     ['whatsNew.wake164', 'whatsNew.wheels164'],
   );
   await setLang('bg');

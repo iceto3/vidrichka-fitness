@@ -107,6 +107,7 @@ test('no leftover of the old unverified steps, tips and stick figures', () => {
     'met',
     'optionalWeight',
     'alt', // 1.6.1
+    'assisted', // 1.6.5
   ];
   for (const e of EXERCISES)
     assert.deepEqual(

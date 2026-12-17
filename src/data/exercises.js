@@ -4,11 +4,14 @@
  * Fields:
  *  id         unique, stable id (never rename: workout history refers to it)
  *  name       { en, bg }
- *  equipment  barbell | dumbbell | kettlebell | band | machine | cable | bodyweight (1.6.0: + kettlebell, band)
+ *  equipment  barbell | dumbbell | kettlebell | band | trx | machine | cable | bodyweight (1.6.0: + kettlebell, band; 1.6.5: + trx)
  *  place      where it can be done: ['gym'] / ['home'] / ['gym','home']
  *  weighted   true = log weight (kg) + reps; false = reps only
  *  alt        (1.6.1) other equipment it can be done with (e.g. ['kettlebell']) – listed by
  *             the equipment filter too; the kg field is the same (no separate variants)
+ *  assisted   (1.6.5) assistance machine: the kg logged is the machine's HELP (counterweight),
+ *             so less kg is better – records, best set, progression nudges and the kg chart are
+ *             inverted (workouts/logic.js `kgRank`); kg is not counted as lifted volume
  *  optionalWeight  (1.6.0) bodyweight exercise that can take an optional added weight:
  *             kg is logged too, 0 kg = bodyweight (no separate weighted variants)
  *  unit       'reps' (default) | 'perLeg' | 'perSide' (1.6.0: per arm / side) | 'sec' — what the reps counter means
@@ -32,6 +35,7 @@
  * @property {string[]} place
  * @property {boolean} weighted
  * @property {boolean} [optionalWeight]
+ * @property {boolean} [assisted]
  * @property {string[]} [alt]
  * @property {'reps'|'perLeg'|'perSide'|'sec'} [unit]
  * @property {string[]} primary
@@ -260,6 +264,7 @@ export const EXERCISES = [
     equipment: 'bodyweight',
     place: ['home', 'gym'],
     weighted: false,
+    optionalWeight: true, // 1.6.5: optional added kg (0 kg = bodyweight / band only)
     unit: 'sec',
     primary: ['core'],
     secondary: ['shoulders', 'glutes'],
@@ -298,6 +303,7 @@ export const EXERCISES = [
     equipment: 'band',
     place: ['home', 'gym'],
     weighted: false,
+    optionalWeight: true, // 1.6.5: optional added kg (0 kg = bodyweight / band only)
     primary: ['glutes'],
     secondary: ['quads'],
     rest: 45,
@@ -396,6 +402,7 @@ export const EXERCISES = [
     equipment: 'band',
     place: ['home', 'gym'],
     weighted: false,
+    optionalWeight: true, // 1.6.5: optional added kg (0 kg = bodyweight / band only)
     unit: 'perLeg',
     primary: ['glutes'],
     secondary: ['hamstrings'],
@@ -408,6 +415,7 @@ export const EXERCISES = [
     equipment: 'band',
     place: ['home', 'gym'],
     weighted: false,
+    optionalWeight: true, // 1.6.5: optional added kg (0 kg = bodyweight / band only)
     unit: 'perLeg',
     primary: ['glutes'],
     secondary: ['core'],
@@ -831,6 +839,153 @@ export const EXERCISES = [
     secondary: [],
     rest: 60,
     met: 4,
+  },
+  // 1.6.5 (Ralitsa's feedback): seated leg curl and three Matrix machines – no illustrations; cues in data/cues.js
+  {
+    id: 'seated_leg_curl',
+    name: { en: 'Seated Leg Curl', bg: 'Сгъване за задно бедро от седеж' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    primary: ['hamstrings'],
+    secondary: ['calves'],
+    rest: 60,
+    met: 4,
+  },
+  {
+    id: 'machine_lateral_raise',
+    name: { en: 'Machine Lateral Raise', bg: 'Странично раменно повдигане на уред' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    primary: ['shoulders'],
+    secondary: [],
+    rest: 60,
+    met: 3.5,
+  },
+  {
+    id: 'machine_shoulder_press',
+    name: { en: 'Machine Shoulder Press', bg: 'Раменна преса на уред' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    primary: ['shoulders'],
+    secondary: ['triceps'],
+    rest: 90,
+    met: 4,
+  },
+  {
+    id: 'machine_chest_press',
+    name: { en: 'Machine Chest Press', bg: 'Гръдна преса на уред' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    primary: ['chest'],
+    secondary: ['triceps', 'shoulders'],
+    rest: 90,
+    met: 4,
+  },
+  {
+    id: 'assisted_pull_up',
+    name: { en: 'Assisted Pull-up Machine', bg: 'Набиране на машина с противотежест' },
+    equipment: 'machine',
+    place: ['gym'],
+    weighted: true,
+    assisted: true, // kg = the machine's help: less is better
+    primary: ['back'],
+    secondary: ['biceps', 'core'],
+    rest: 90,
+    met: 4,
+  },
+  // 1.6.5: TRX (suspension trainer) – reps, no kg, no illustrations (MET 3.8: Compendium 02022, calisthenics moderate)
+  {
+    id: 'trx_push_up',
+    name: { en: 'TRX Push-up', bg: 'Лицеви опори на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['chest'],
+    secondary: ['triceps', 'shoulders', 'core'],
+    rest: 60,
+    met: 3.8,
+  },
+  {
+    id: 'trx_fly',
+    name: { en: 'TRX Chest Fly', bg: 'Флайс на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['chest'],
+    secondary: ['shoulders', 'core'],
+    rest: 60,
+    met: 3.8,
+  },
+  {
+    id: 'trx_dip',
+    name: { en: 'TRX Dip', bg: 'Кофички на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['triceps'],
+    secondary: ['chest', 'shoulders'],
+    rest: 60,
+    met: 3.8,
+  },
+  {
+    id: 'trx_inverted_row',
+    name: { en: 'TRX Inverted Row', bg: 'Обърнато гребане на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['back'],
+    secondary: ['biceps', 'core'],
+    rest: 60,
+    met: 3.8,
+  },
+  {
+    id: 'trx_fallout',
+    name: { en: 'TRX Fallout', bg: 'Ролка на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['core'],
+    secondary: ['shoulders'],
+    rest: 45,
+    met: 3.8,
+  },
+  {
+    id: 'trx_biceps_curl',
+    name: { en: 'TRX Biceps Curl', bg: 'Бицепсово сгъване на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['biceps'],
+    secondary: ['core'],
+    rest: 45,
+    met: 3.8,
+  },
+  {
+    id: 'trx_single_leg_squat',
+    name: { en: 'TRX Single-leg Squat', bg: 'Клек на един крак на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    unit: 'perLeg',
+    primary: ['quads', 'glutes'],
+    secondary: ['hamstrings', 'core'],
+    rest: 60,
+    met: 3.8,
+  },
+  {
+    id: 'trx_hamstring_curl',
+    name: { en: 'TRX Hamstring Curl', bg: 'Сгъване за задно бедро на TRX' },
+    equipment: 'trx',
+    place: ['home', 'gym'],
+    weighted: false,
+    primary: ['hamstrings'],
+    secondary: ['glutes', 'core'],
+    rest: 60,
+    met: 3.8,
   },
 ];
 

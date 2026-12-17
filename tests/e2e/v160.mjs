@@ -25,18 +25,18 @@ export async function v160(page, h) {
   await go('workouts');
   await settle();
   await closeAll();
-  assert.match(await page.locator('.libcard').innerText(), /66 упражнения/);
+  assert.match(await page.locator('.libcard').innerText(), /79 упражнения/);
   await go('library');
   await settle();
   await closeAll();
   const chip = (/** @type {string} */ v) => page.locator(`.fchip[data-act="equip"][data-v="${v}"]`);
-  assert.equal(await page.locator('.fchip[data-act="equip"]').count(), 8, 'all + 7 equipment types');
+  assert.equal(await page.locator('.fchip[data-act="equip"]').count(), 9, 'all + 8 equipment types (1.6.5: + TRX)');
   assert.equal((await chip('kettlebell').innerText()).trim(), 'Пудовка');
   assert.equal((await chip('band').innerText()).trim(), 'Ластик');
   await chip('kettlebell').click();
   await settle();
   // 1.6.2 (tester): the header count follows the filter
-  assert.equal((await page.locator('.libcount').innerText()).trim(), '40 от 66 упражнения');
+  assert.equal((await page.locator('.libcount').innerText()).trim(), '40 от 79 упражнения');
   const names = async () => (await page.locator('.exrow .exname').allInnerTexts()).map((x) => x.trim());
   // 1.6.1: the whole kettlebell list (40, with the library exercises that can use one)
   const kb = await names();
@@ -56,7 +56,7 @@ export async function v160(page, h) {
   assert.equal((await names()).length, 3);
   await chip('all').click();
   await settle();
-  assert.equal(await page.locator('.exrow').count(), 66);
+  assert.equal(await page.locator('.exrow').count(), 79);
 
   await go('exercise/kb_swing');
   await settle();
@@ -134,9 +134,11 @@ export async function v160(page, h) {
   const ex1 = page.locator('section.ex').nth(1);
   assert.match(await ex1.locator('h2').innerText(), /Хип тръст на един крак/);
   assert.equal(await ex1.locator('input[data-change="w"][data-j="0"]').inputValue(), '0');
-  // the kettlebell / band exercises: kg for the kettlebell, reps only for the band
+  // 1.6.5: the band exercises take an optional added kg, so the kg column shows (0 kg = band only)
   const exBand = page.locator('section.ex', { hasText: 'Ритници назад с ластик' });
-  assert.equal(await exBand.locator('.colh.bw').count(), 1, 'band: reps only');
+  assert.equal(await exBand.count(), 1, 'the band exercise is in the workout');
+  assert.equal(await exBand.locator('.colh.bw').count(), 0, 'band: optional kg column (1.6.5)');
+  assert.equal(await exBand.locator('input[data-change="w"][data-j="0"]').inputValue(), '0');
   await shot('v160-workout-bss-360');
   await page.locator('.wtop [data-act="finish"]').click();
   await layer.locator('[data-act="ok"]').click();

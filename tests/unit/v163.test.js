@@ -19,8 +19,8 @@ const NEW_MACHINES = ['leg_extension', 'seated_ab_crunch', 'hip_abductor', 'hip_
 
 test('1.6.3 machines: four new gym machines, kg, muscles, unique names; Уред lists them with lying leg curl', async () => {
   const muscles = new Set(Object.values(MUSCLE_GROUPS).flat());
-  assert.equal(EXERCISES.length, 66);
-  assert.equal(new Set(EXERCISES.map((e) => e.id)).size, 66, 'unique ids');
+  assert.equal(EXERCISES.length, 79);
+  assert.equal(new Set(EXERCISES.map((e) => e.id)).size, 79, 'unique ids');
   const expect = {
     leg_extension: { bg: 'Разгъване за предно бедро', en: 'Leg Extension', primary: ['quads'] },
     seated_ab_crunch: { bg: 'Коремни преси на уред', en: 'Seated Ab Crunch Machine', primary: ['core'] },
@@ -88,15 +88,17 @@ test('1.6.3 library search matches the Bulgarian or English name and counts as a
   assert.ok(ids.includes('leg_extension'));
   assert.ok(!ids.includes('lying_leg_curl'));
   assert.ok(L.filtering());
-  assert.match(L.countLabel(), /от 66 упражнения/);
+  assert.match(L.countLabel(), /от 79 упражнения/);
   L.filterActions.exq(/** @type {any} */ ({ value: 'Leg Curl' }));
   assert.deepEqual(
-    L.filtered().map((e) => e.id),
-    ['lying_leg_curl'],
+    L.filtered()
+      .map((e) => e.id)
+      .sort(),
+    ['lying_leg_curl', 'seated_leg_curl'], // 1.6.5: + the seated leg curl
   );
   L.resetFilters();
   assert.equal(L.filtering(), false);
-  assert.equal(L.countLabel(), '66 упражнения');
+  assert.equal(L.countLabel(), '79 упражнения');
   L.filterActions.equip(/** @type {any} */ ({ dataset: { v: 'machine' } }));
   const machine = L.filtered().map((e) => e.id);
   for (const id of [...NEW_MACHINES, 'lying_leg_curl']) assert.ok(machine.includes(id), id);
@@ -242,7 +244,7 @@ test('1.6.3 picker: leftover search is cleared; an exercise can be added via the
   assert.ok(!L.filtered().some((e) => e.id === 'lying_leg_curl'), 'leftover search would hide it');
   L.resetFilters(); // what openPicker does
   assert.equal(L.filtering(), false);
-  assert.equal(L.filtered().length, 66);
+  assert.equal(L.filtered().length, 79);
   L.filterActions.equip(/** @type {any} */ ({ dataset: { v: 'machine' } }));
   const ids = L.filtered().map((e) => e.id);
   assert.ok(ids.includes('lying_leg_curl'));

@@ -50,7 +50,7 @@ export async function v163(page, h) {
   await page.locator('[data-act="addEx"]').click();
   await layer.locator('.exsearch input').waitFor();
   assert.equal(await layer.locator('.exsearch input').inputValue(), '');
-  assert.equal(await layer.locator('.exrow[data-act="pick"]').count(), 66, 'picker starts unfiltered');
+  assert.equal(await layer.locator('.exrow[data-act="pick"]').count(), 79, 'picker starts unfiltered');
   await layer.locator('.fchip[data-act="equip"][data-v="machine"]').click();
   await settle();
   assert.equal(await layer.locator('.exsearch input').inputValue(), '', 'still no search text');
@@ -64,7 +64,7 @@ export async function v163(page, h) {
   ])
     assert.ok((await pickNames()).includes(n), n);
   assert.ok(!(await pickNames()).includes('Суинг с пудовка'));
-  const curl = layer.locator('.exrow[data-act="pick"]', { hasText: 'Сгъване за задно бедро' });
+  const curl = layer.locator('.exrow[data-act="pick"][data-id="lying_leg_curl"]');
   await curl.scrollIntoViewIfNeeded();
   await curl.click();
   await settle();

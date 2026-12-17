@@ -15,7 +15,8 @@ test('A: bodyweight exercises take an optional added weight (0 kg = bodyweight),
     assert.equal(logsKg(ex), true);
   }
   for (const id of ['back_squat', 'db_shoulder_press', 'hip_thrust']) assert.equal(logsKg(byId(id)), true);
-  for (const id of ['plank']) assert.equal(logsKg(byId(id)), false, `${id}: reps / seconds only`);
+  // 1.6.5: plank takes an optional added kg too (0 kg = bodyweight)
+  for (const id of ['plank']) assert.equal(logsKg(byId(id)), true, `${id}: optional kg`);
   assert.equal(logsKg(undefined), true, 'unknown exercises as before');
   // no separate weighted variants of the same exercise
   const names = EXERCISES.map((e) => e.name.en.toLowerCase());

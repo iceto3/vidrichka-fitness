@@ -62,7 +62,7 @@ ${
         (
           s,
         ) => html`<button class="lrow" data-go="history/${s.id}"><span class="f1 left"><span class="b block">${planName(s)}</span>
-<span class="muted xs b">${fmtDate(s.endedAt, { weekday: 'short', day: 'numeric', month: 'short' })} · ${durationMin(s.durationSec)} ${t('unit.min')} · ${fmtVolume(s.volume).text}</span></span>
+<span class="muted xs b">${fmtDate(s.endedAt, { weekday: 'short', day: 'numeric', month: 'short' })} · ${durationMin(s.durationSec)} ${t('unit.min')} · ${s.activity ? t('activity.chip') : fmtVolume(s.volume).text}</span></span>
 ${s.partial ? html`<span class="chip chip-sm">${t('summary.partial')}</span>` : ''}
 ${s.prs.length ? html`<span class="chip warm chip-sm">${ic('trophy', 13, 2.4)}${s.prs.length}</span>` : ''}${ic('right', 16, 2.2, 'var(--muted)')}</button>`,
       )}</div>${list.filter(resumable).map((s) => resumeButton(s, 'w100 mt10'))}`

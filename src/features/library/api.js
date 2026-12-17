@@ -3,7 +3,7 @@
  * @module features/library/api
  */
 import { EXERCISES, MUSCLE_GROUPS } from '../../data/exercises.js';
-import { L, t } from '../../core/i18n.js';
+import { L, fmtKg, fmtNum, t } from '../../core/i18n.js';
 import { html } from '../../ui/dom.js';
 import { cuesOf } from '../../data/cues.js';
 
@@ -13,6 +13,15 @@ export { EXERCISES, MUSCLE_GROUPS };
 
 /** Exercise by id. @param {string} id */
 export const exById = (id) => byId.get(id);
+
+/**
+ * 1.6.5: kilos of a set as text – "40 kg", or "20 kg help" for an assistance machine
+ * (`assisted`: the kg is the machine's help). @param {string} id @param {number} w
+ */
+export const kgText = (id, w) => (byId.get(id)?.assisted ? t('unit.kgAssistN', { n: fmtNum(w, 2) }) : fmtKg(w));
+
+/** 1.6.5: the kg unit label of an exercise („кг“ or „кг помощ“). @param {string} id */
+export const kgUnit = (id) => t(byId.get(id)?.assisted ? 'unit.kgAssist' : 'unit.kg');
 
 /** Localized exercise name (falls back to the id for unknown/removed exercises). @param {string} id */
 export const exName = (id) => L(byId.get(id)?.name) || id;
@@ -43,4 +52,4 @@ export const youtubeUrl = (id) =>
 export const youtubeLabel = (id) => t(cuesOf(id)?.video ? 'library.coachVideo' : 'library.youtube');
 
 /** Equipment types in the library filter (1.6.0: + kettlebell, band). */
-export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'band', 'machine', 'cable', 'bodyweight'];
+export const EQUIPMENT = ['barbell', 'dumbbell', 'kettlebell', 'band', 'trx', 'machine', 'cable', 'bodyweight']; // 1.6.5: + trx
