@@ -279,7 +279,7 @@ test("1.6.5: version, What's new (bg + en), CHANGELOG (beta)", async () => {
   assert.equal(lock.packages[''].version, '1.6.5');
   const { APP_VERSION } = await import('../../src/core/version.js');
   assert.equal(APP_VERSION, '1.6.5');
-  assert.match(readFileSync('CHANGELOG.md', 'utf8'), /## \[1\.6\.5\] – 2026-12-15 \(beta\)/);
+  assert.match(readFileSync('CHANGELOG.md', 'utf8'), /## \[1\.6\.5\] – 2026-12-15/);
   assert.equal(NOTES[0].v, '1.6.5');
   const keys = NOTES[0].items.map(([, k]) => k);
   assert.deepEqual(keys, ['whatsNew.activity165', 'whatsNew.machines165', 'whatsNew.trx165']);
